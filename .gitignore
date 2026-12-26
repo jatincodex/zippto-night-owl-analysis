@@ -1,0 +1,21 @@
+# Raw source data must never be published.
+/orders.csv
+/stores.csv
+/customers.csv
+/riders.csv
+/experiment_assignment.csv
+/cost_rider_by_hour.csv
+/cost_sheet.json
+
+# Cleaned and derived datasets/reports are generated locally.
+/data/
+/outputs/
+/report/*.md
+/report/*.pdf
+
+# Local Python and credential files.
+__pycache__/
+*.py[cod]
+.env
+.streamlit/secrets.toml
+*.parquet
