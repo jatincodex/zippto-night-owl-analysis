@@ -10,8 +10,6 @@
 # Cleaned and derived datasets/reports are generated locally.
 /data/
 /outputs/
-/report/*.md
-/report/*.pdf
 
 # Local Python and credential files.
 __pycache__/

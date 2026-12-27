@@ -121,3 +121,11 @@ python report\export_report.py
 
 Set `SUBMISSION_CUTOFF=YYYY-MM-DD` in Streamlit secrets or environment variables
 to control the post-cutoff disclaimer. The default cutoff is 2026-12-26.
+
+## Submission links
+
+- Public repository: https://github.com/jatincodex/zippto-night-owl-analysis
+- Public PDF report: https://github.com/jatincodex/zippto-night-owl-analysis/blob/main/report/zippto_night_owl_report.pdf
+- Markdown report: https://github.com/jatincodex/zippto-night-owl-analysis/blob/main/report/zippto_night_owl_report.md
+- SQL: https://github.com/jatincodex/zippto-night-owl-analysis/tree/main/sql
+- Dashboard source: https://github.com/jatincodex/zippto-night-owl-analysis/blob/main/app.py
