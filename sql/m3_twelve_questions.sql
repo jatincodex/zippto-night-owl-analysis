@@ -12,11 +12,13 @@ WITH since_launch_delivered AS (
     SELECT city, CAST(gmv AS REAL) AS gmv
     FROM orders_cleaned
     WHERE created_at_ist >= '2026-09-28T00:00:00+05:30'
+      AND created_at_ist < '2026-11-23T00:00:00+05:30'
 ),
 since_launch_refunds AS (
     SELECT city, CAST(gmv AS REAL) AS gmv
     FROM refunds_cleaned
     WHERE created_at_ist >= '2026-09-28T00:00:00+05:30'
+      AND created_at_ist < '2026-11-23T00:00:00+05:30'
 ),
 net_gmv AS (
     SELECT city, SUM(gmv) AS net_gmv
@@ -39,7 +41,8 @@ SELECT
         2
     ) AS night_share_pct
 FROM orders_cleaned
-WHERE created_at_ist >= '2026-09-28T00:00:00+05:30';
+WHERE created_at_ist >= '2026-09-28T00:00:00+05:30'
+  AND created_at_ist < '2026-11-23T00:00:00+05:30';
 
 -- Q4:
 SELECT
@@ -47,6 +50,7 @@ SELECT
     ROUND(AVG(CAST(gmv AS REAL)), 2) AS average_gmv
 FROM orders_cleaned
 WHERE created_at_ist >= '2026-09-28T00:00:00+05:30'
+  AND created_at_ist < '2026-11-23T00:00:00+05:30'
 GROUP BY hour_band
 ORDER BY hour_band;
 
@@ -60,6 +64,7 @@ SELECT
     ) AS on_time_pct
 FROM orders_cleaned
 WHERE created_at_ist >= '2026-09-28T00:00:00+05:30'
+  AND created_at_ist < '2026-11-23T00:00:00+05:30'
 GROUP BY hour_band
 ORDER BY hour_band;
 
@@ -77,10 +82,11 @@ since_launch AS (
       ON c.hour = CAST(o.order_hour_ist AS INTEGER)
     CROSS JOIN params
     WHERE o.created_at_ist >= '2026-09-28T00:00:00+05:30'
+      AND o.created_at_ist < '2026-11-23T00:00:00+05:30'
 ),
 fixed_cost AS (
     SELECT
-        16 * 57 * 2300.0 AS total_fixed_cost,
+        16 * 56 * 2300.0 AS total_fixed_cost,
         SUM(is_night) AS night_order_count
     FROM since_launch
 ),
@@ -101,7 +107,7 @@ ORDER BY hour_band;
 
 -- Q7:
 WITH params AS (
-    SELECT 16 * 57 * 2300.0 AS total_fixed_cost
+    SELECT 16 * 56 * 2300.0 AS total_fixed_cost
 ),
 since_launch_night AS (
     SELECT o.*,
@@ -111,6 +117,7 @@ since_launch_night AS (
     JOIN cost_rider_by_hour c
       ON c.hour = CAST(o.order_hour_ist AS INTEGER)
     WHERE o.created_at_ist >= '2026-09-28T00:00:00+05:30'
+      AND o.created_at_ist < '2026-11-23T00:00:00+05:30'
       AND CAST(o.order_hour_ist AS INTEGER) BETWEEN 0 AND 3
 ),
 fixed_cost AS (
@@ -136,6 +143,7 @@ WITH night_customers AS (
     SELECT customer_id, COUNT(*) AS night_order_count
     FROM orders_cleaned
     WHERE created_at_ist >= '2026-09-28T00:00:00+05:30'
+      AND created_at_ist < '2026-11-23T00:00:00+05:30'
       AND CAST(order_hour_ist AS INTEGER) BETWEEN 0 AND 3
     GROUP BY customer_id
 )
@@ -152,6 +160,7 @@ WITH delivered_gmv AS (
         SUM(CAST(gmv AS REAL)) AS gmv
     FROM orders_cleaned
     WHERE created_at_ist >= '2026-09-28T00:00:00+05:30'
+      AND created_at_ist < '2026-11-23T00:00:00+05:30'
     GROUP BY hour_band
 ),
 refunded_gmv AS (
@@ -160,6 +169,7 @@ refunded_gmv AS (
         ABS(SUM(CAST(gmv AS REAL))) AS refunded_gmv
     FROM refunds_cleaned
     WHERE created_at_ist >= '2026-09-28T00:00:00+05:30'
+      AND created_at_ist < '2026-11-23T00:00:00+05:30'
     GROUP BY hour_band
 )
 SELECT d.hour_band,
@@ -190,6 +200,7 @@ WITH night_orders AS (
     SELECT order_id, customer_id
     FROM orders_cleaned
     WHERE created_at_ist >= '2026-09-28T00:00:00+05:30'
+      AND created_at_ist < '2026-11-23T00:00:00+05:30'
       AND CAST(order_hour_ist AS INTEGER) BETWEEN 0 AND 3
 ),
 group_counts AS (

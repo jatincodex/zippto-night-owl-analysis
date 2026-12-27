@@ -1,6 +1,8 @@
 {
   "night_definition": "00:00-03:59 Asia/Kolkata",
   "launch_definition": "2026-09-28 00:00:00 Asia/Kolkata",
+  "post_launch_end_exclusive": "2026-11-23 00:00:00 Asia/Kolkata",
+  "post_launch_nights": 56,
   "slices": [
     "bonus_forecast.csv",
     "bonus_halo.csv",

@@ -18,7 +18,10 @@ DELIVERED_CSV = ROOT / "data" / "cleaned" / "orders_delivered.csv"
 REFUNDS_CSV = ROOT / "data" / "cleaned" / "refunds.csv"
 OUTPUT_DIR = ROOT / "outputs"
 LAUNCH = datetime(2026, 9, 28, tzinfo=timezone(timedelta(hours=5, minutes=30)))
-IST = timezone(timedelta(hours=5, minutes=30), name="Asia/Kolkata")
+POST_LAUNCH_END_EXCLUSIVE = datetime(
+    2026, 11, 23, tzinfo=timezone(timedelta(hours=5, minutes=30))
+)
+POST_LAUNCH_NIGHTS = (POST_LAUNCH_END_EXCLUSIVE.date() - LAUNCH.date()).days
 MONEY = Decimal("0.01")
 PERCENT = Decimal("0.01")
 
@@ -48,7 +51,8 @@ def write_csv(path: Path, fieldnames: list[str], rows: Iterable[dict[str, object
 
 
 def is_since_launch(row: dict[str, str]) -> bool:
-    return datetime.fromisoformat(row["created_at_ist"]) >= LAUNCH
+    created = datetime.fromisoformat(row["created_at_ist"])
+    return LAUNCH <= created < POST_LAUNCH_END_EXCLUSIVE
 
 
 def is_night(row: dict[str, str]) -> bool:
@@ -88,20 +92,8 @@ def main() -> int:
     )
 
     raw_rows = read_csv(ROOT / "orders.csv")
-    raw_max_ist: datetime | None = None
-    for row in raw_rows:
-        value = row["created_at"].strip()
-        parsed = datetime.fromisoformat(value[:-1] + "+00:00" if value.endswith("Z") else value)
-        if parsed.tzinfo is None:
-            parsed = parsed.replace(tzinfo=IST)
-        else:
-            parsed = parsed.astimezone(IST)
-        if raw_max_ist is None or parsed > raw_max_ist:
-            raw_max_ist = parsed
-    if raw_max_ist is None:
-        raise ValueError("Cannot determine the fixed-cost horizon from orders.csv")
-
-    fixed_night_count = (raw_max_ist.date() - LAUNCH.date()).days + 1
+    fixed_night_count = POST_LAUNCH_NIGHTS
+    fixed_night_end = (POST_LAUNCH_END_EXCLUSIVE - timedelta(days=1)).date()
     total_fixed_night_cost = (
         Decimal(night_enabled_stores) * Decimal(fixed_night_count) * fixed_per_store_night
     )
@@ -111,6 +103,18 @@ def main() -> int:
     ]
     if not night_orders_since_launch:
         raise ValueError("No since-launch night orders; fixed cost cannot be allocated")
+    night_enabled_store_ids = {
+        row["store_id"]
+        for row in stores
+        if row["night_enabled"].strip().casefold() == "true"
+    }
+    stores_with_night_orders = {
+        (row["store_id"], datetime.fromisoformat(row["created_at_ist"]).date())
+        for row in night_orders_since_launch
+        if row["store_id"] in night_enabled_store_ids
+    }
+    total_store_nights = len(night_enabled_store_ids) * fixed_night_count
+    zero_order_store_nights = total_store_nights - len(stores_with_night_orders)
     fixed_per_night_order = total_fixed_night_cost / Decimal(len(night_orders_since_launch))
 
     per_order: list[dict[str, object]] = []
@@ -500,10 +504,11 @@ def main() -> int:
         "## Fixed-cost allocation",
         "",
         f"- Night-enabled stores: {night_enabled_stores}",
-        f"- Nights since launch: {fixed_night_count} ({LAUNCH.date().isoformat()} through {raw_max_ist.date().isoformat()}, inclusive)",
+        f"- Nights since launch: {fixed_night_count} ({LAUNCH.date().isoformat()} through {fixed_night_end.isoformat()}, inclusive)",
         f"- Fixed night-store cost: INR {money(total_fixed_night_cost)}",
         f"- Night delivered orders since launch: {len(since_launch_night)}",
         f"- Allocated fixed cost per qualifying night order: INR {money(fixed_per_night_order)}",
+        f"- Zero-order store-nights included: {zero_order_store_nights} of {total_store_nights}",
         "- This allocation puts every qualifying store-night cost, including zero-order store-nights, into since-launch night-order unit economics. It does not add fixed cost to day orders.",
         "",
         "## Refund sensitivity",

@@ -1,5 +1,11 @@
 # Zippto Night Owl dataset (v1.1)
 
+## Submission Links
+
+- GitHub Repository: https://github.com/jatincodex/zippto-night-owl-analysis
+- Live Streamlit Dashboard: https://zippto-night-owl-analysis-5ncy72jafr9ucrb3apppaya.streamlit.app/
+- Public Report Doc: https://docs.google.com/document/d/1K78kE1vX0nSsfS2nztQjhCwH6rFwbIRgpLwe-hA1eWU/edit?usp=sharing
+
 India AI Open, Round 2, Data Analyst (Build).
 
 - `orders.csv`: about 340,000 raw order rows over 16 weeks (from 3 August 2026), with promo codes, delivery fees, promised and delivered minutes, refunds (negative rows, status REFUNDED) and real-world mess: duplicates, city spellings, UTC and IST timestamps mixed (`source_system`), test orders.
@@ -10,11 +16,10 @@ India AI Open, Round 2, Data Analyst (Build).
 
 v1.1 adds `questions.md` and this README. The data files are unchanged from v1.
 
-> **Public repository note:** Raw source CSV/JSON files, cleaned data,
-> row-level outputs, and report files are intentionally excluded from Git.
-> Only the compact aggregate dashboard bundle under `outputs/dashboard_data/`
-> is published for the public app. Supply original data locally to rerun the
-> analysis pipelines.
+> **Public repository note:** Raw source CSV/JSON files, cleaned data, and
+> row-level outputs are intentionally excluded from Git. The compact aggregate
+> dashboard bundle and consolidated report are published. Supply original data
+> locally to rerun the analysis pipelines.
 
 ## M1: Data Quality & Audit
 
@@ -60,8 +65,9 @@ cost and experiment inputs:
   sensitivity for Q2, Q6, Q7, and Q9.
 - `sql/m3_twelve_questions.sql` — M3 staging-table queries for Q1–Q12.
 
-Fixed night-store cost uses 16 night-enabled stores across 57 nights from
-2026-09-28 through 2026-11-23, inclusive. The cost is allocated only to
+Fixed night-store cost uses 16 night-enabled stores across 56 nights from
+2026-09-28 through 2026-11-22, inclusive (the end boundary is 2026-11-23
+00:00 IST). The cost is allocated only to
 since-launch night delivered orders, including the effect of store-nights with
 no orders. Q12 counts all 42,000 assigned users as the denominator.
 

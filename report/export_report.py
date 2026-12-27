@@ -123,6 +123,10 @@ def export_pdf_with_reportlab(md_path: Path, pdf_path: Path) -> None:
 def verify() -> dict[str, object]:
     audit = json.loads((OUTPUT / "m1_audit_report.json").read_text(encoding="utf-8"))
     m2_hours = read_csv(OUTPUT / "m2_margin_by_hour_city.csv")
+    m2_order_margin = read_csv(OUTPUT / "m2_margin_per_order.csv")
+    since_launch_margin = m2_order_margin.loc[
+        m2_order_margin["since_launch"].astype(bool)
+    ]
     m3 = (OUTPUT / "m3_answers_table.md").read_text(encoding="utf-8")
     m4 = read_csv(OUTPUT / "m4_experiment_summary.csv")
     novelty = read_csv(OUTPUT / "m4_weekly_novelty.csv")
@@ -140,9 +144,22 @@ def verify() -> dict[str, object]:
     assert dashboard["since_launch_delivered_orders"] == 173726
     assert dashboard["since_launch_night_orders"] == 29343
     assert dashboard["assigned_users"] == 42000
+    assert dashboard["post_launch_nights"] == 56
 
-    night_row = m2_hours.loc[m2_hours["hour_band"] == "Night"]
-    assert abs(night_row["fixed_night_store_cost"].sum() - 2097600.0) < 0.01
+    night_orders = since_launch_margin.loc[
+        since_launch_margin["hour_band"] == "Night"
+    ]
+    night_fixed_cost = float(night_orders["fixed_night_store_cost_allocated"].sum())
+    night_cm_per_order = float(night_orders["contribution_margin"].sum()) / len(
+        night_orders
+    )
+    day_orders = since_launch_margin.loc[
+        since_launch_margin["hour_band"] == "Day"
+    ]
+    day_cm_per_order = float(day_orders["contribution_margin"].sum()) / len(day_orders)
+    assert abs(night_fixed_cost - 2060800.0) < 0.01
+    assert round(night_cm_per_order, 2) == -21.52
+    assert round(day_cm_per_order, 2) == 97.17
 
     freq = m4.loc[m4["metric"] == "Night frequency per assigned user"].iloc[0]
     cm = m4.loc[m4["metric"] == "Variable CM per assigned user"].iloc[0]
@@ -160,6 +177,7 @@ def verify() -> dict[str, object]:
     return {
         "audit": audit,
         "m2_hours": m2_hours,
+        "since_launch_margin": since_launch_margin,
         "m4": m4,
         "novelty": novelty,
         "halo": halo,
@@ -232,6 +250,18 @@ def main() -> int:
     weekly_forecast = forecast.loc[forecast["frequency"] == "weekly"].copy()
     cfo = (REPORT / "cfo_memo_1page.md").read_text(encoding="utf-8")
     m3_text = (OUTPUT / "m3_answers_table.md").read_text(encoding="utf-8")
+    since_launch_margin = verified["since_launch_margin"]
+    night_orders = since_launch_margin.loc[
+        since_launch_margin["hour_band"] == "Night"
+    ]
+    night_fixed_cost = float(night_orders["fixed_night_store_cost_allocated"].sum())
+    night_cm_per_order = float(night_orders["contribution_margin"].sum()) / len(
+        night_orders
+    )
+    day_orders = since_launch_margin.loc[
+        since_launch_margin["hour_band"] == "Day"
+    ]
+    day_cm_per_order = float(day_orders["contribution_margin"].sum()) / len(day_orders)
 
     report = [
         cfo,
@@ -248,9 +278,10 @@ def main() -> int:
         "- Canonical cities: Bengaluru, Mumbai, Gurugram, Hyderabad.",
         "\n## M2 — Unit Economics Waterfall\n",
         md_table(m2_hours),
-        "\nFixed night-store cost: **INR 2,097,600.00** across 16 night-enabled stores "
-        "and 57 nights. Night contribution margin: **INR -22.78 per order**; "
-        "day contribution margin: **INR 97.17 per order**.",
+        f"\nFixed night-store cost: **INR {night_fixed_cost:,.2f}** across 16 night-enabled stores "
+        f"and {dashboard['post_launch_nights']} nights. Night contribution margin: "
+        f"**INR {night_cm_per_order:.2f} per order**; "
+        f"day contribution margin: **INR {day_cm_per_order:.2f} per order**.",
         "\n## M3 — 12 Business Questions\n",
         m3_text,
         "\n## M4 — Experiment Readout\n",
@@ -260,7 +291,8 @@ def main() -> int:
         "\n## M5 — Dashboard and Public Reporting\n",
         "- The Streamlit app is implemented in `app.py`; compact verified slices are under `outputs/dashboard_data/`.",
         "- Local verification: Streamlit returned HTTP 200 at `http://127.0.0.1:8501`.",
-        "- Public Community Cloud URL: **not available in this workspace**; public/incognito access was not truthfully claimable.",
+        "- Public Streamlit URL: https://zippto-night-owl-analysis-5ncy72jafr9ucrb3apppaya.streamlit.app/ (GET returned HTTP 200; browser rendering and incognito interaction were not verified).",
+        "- Public Report Doc URL: https://docs.google.com/document/d/1K78kE1vX0nSsfS2nztQjhCwH6rFwbIRgpLwe-hA1eWU/edit?usp=sharing (unauthenticated GET returned HTTP 401; public access is not verified).",
         "- Ask-the-data is deterministic and grounded only in precomputed dashboard slices and the M1 audit JSON.",
         "- Full reconciliation: `outputs/m5_dashboard_check.md`.",
         "\n## Bonus #1 — Daytime Halo\n",
@@ -275,7 +307,7 @@ def main() -> int:
         "- Unsupported questions return an explicit fallback rather than invented numbers.",
         "\n## Figure Reconciliation\n",
         "- M1: 316981 cleaned delivered orders; 3461 duplicate rows removed; 102224 UTC rows.",
-        "- M2: fixed cost INR 2097600.00; night CM INR -22.78; day CM INR 97.17.",
+        f"- M2: fixed cost INR {night_fixed_cost:.2f}; night CM INR {night_cm_per_order:.2f}; day CM INR {day_cm_per_order:.2f}.",
         "- M3: night share 16.89%; on-time 80.31% night / 66.58% day.",
         "- M4: frequency lift 14.85%; conversion 0.3531 percentage-point change; variable-CM difference INR -12.477387.",
     ]

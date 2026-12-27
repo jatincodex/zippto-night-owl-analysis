@@ -14,6 +14,8 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "outputs" / "dashboard_data"
 OUT.mkdir(parents=True, exist_ok=True)
 LAUNCH = pd.Timestamp("2026-09-28 00:00:00", tz="Asia/Kolkata")
+POST_LAUNCH_END_EXCLUSIVE = pd.Timestamp("2026-11-23 00:00:00", tz="Asia/Kolkata")
+POST_LAUNCH_NIGHTS = int((POST_LAUNCH_END_EXCLUSIVE - LAUNCH).days)
 
 
 def read_csv(name: str) -> pd.DataFrame:
@@ -49,11 +51,13 @@ def main() -> int:
     orders["created"] = created
     orders["hour"] = created.dt.hour
     orders["hour_band"] = np.where(orders["hour"].between(0, 3), "Night", "Day")
-    orders["since_launch"] = created >= LAUNCH
+    orders["since_launch"] = created.ge(LAUNCH) & created.lt(POST_LAUNCH_END_EXCLUSIVE)
     orders["week"] = ((created.dt.normalize() - LAUNCH.normalize()).dt.days // 7 + 1).clip(lower=1)
-    orders["week"] = orders["week"].where(created >= LAUNCH, 0)
+    orders["week"] = orders["week"].where(orders["since_launch"], 0)
     refund_created = pd.to_datetime(refunds["created_at_ist"], utc=True).dt.tz_convert("Asia/Kolkata")
-    refunds["since_launch"] = refund_created >= LAUNCH
+    refunds["since_launch"] = (
+        refund_created.ge(LAUNCH) & refund_created.lt(POST_LAUNCH_END_EXCLUSIVE)
+    )
     refunds["hour_band"] = np.where(refund_created.dt.hour.between(0, 3), "Night", "Day")
     refunds["week"] = ((refund_created.dt.normalize() - LAUNCH.normalize()).dt.days // 7 + 1).clip(lower=1)
     refunds["week"] = refunds["week"].where(refunds["since_launch"], 0)
@@ -106,8 +110,12 @@ def main() -> int:
     write(experiment_group, "kpi_experiment_group")
 
     margin["created"] = pd.to_datetime(margin["created_at_ist"], utc=True).dt.tz_convert("Asia/Kolkata")
+    margin["since_launch"] = (
+        margin["created"].ge(LAUNCH)
+        & margin["created"].lt(POST_LAUNCH_END_EXCLUSIVE)
+    )
     margin["week"] = ((margin["created"].dt.normalize() - LAUNCH.normalize()).dt.days // 7 + 1).clip(lower=1)
-    margin["week"] = margin["week"].where(margin["since_launch"].astype(bool), 0)
+    margin["week"] = margin["week"].where(margin["since_launch"], 0)
     hourly = margin.groupby("hour_ist", as_index=False).agg(
         order_count=("order_id", "size"),
         gmv=("gmv", "sum"),
@@ -142,6 +150,7 @@ def main() -> int:
         "since_launch_refunds": float(
             refunds.loc[refunds["since_launch"], "gmv"].sum()
         ),
+        "post_launch_nights": POST_LAUNCH_NIGHTS,
         "night_enabled_stores": int(
             stores["night_enabled"].astype(str).str.casefold().eq("true").sum()
         ),
@@ -159,10 +168,12 @@ def main() -> int:
     manifest = {
         "night_definition": "00:00-03:59 Asia/Kolkata",
         "launch_definition": "2026-09-28 00:00:00 Asia/Kolkata",
+        "post_launch_end_exclusive": "2026-11-23 00:00:00 Asia/Kolkata",
+        "post_launch_nights": POST_LAUNCH_NIGHTS,
         "slices": sorted(
             path.name
             for path in OUT.glob("*")
-            if path.is_file()
+            if path.is_file() and path.suffix in {".csv", ".json"}
         ),
         "source_row_counts": {
             "cleaned_delivered": int(len(orders)),
