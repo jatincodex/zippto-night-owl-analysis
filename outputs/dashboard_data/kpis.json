@@ -1,0 +1,11 @@
+{
+  "delivered_orders": 316981,
+  "since_launch_delivered_orders": 173726,
+  "since_launch_night_orders": 29343,
+  "since_launch_gmv": 97003805.44,
+  "since_launch_refunds": -1921877.9700000002,
+  "night_enabled_stores": 16,
+  "assigned_users": 42000,
+  "q10_duplicate_order_rows_removed": 3461,
+  "q11_raw_utc_rows": 102224
+}

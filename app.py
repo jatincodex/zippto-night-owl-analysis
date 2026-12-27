@@ -15,7 +15,7 @@ import streamlit as st
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "outputs" / "dashboard_data"
 LAUNCH = pd.Timestamp("2026-09-28 00:00:00", tz="Asia/Kolkata")
-CUTOFF = os.getenv("SUBMISSION_CUTOFF", "2026-12-31")
+CUTOFF = os.getenv("SUBMISSION_CUTOFF", "2026-12-26")
 
 st.set_page_config(
     page_title="Zippto Night Owl",
@@ -107,11 +107,11 @@ with tab_overview:
     st.subheader("KPIs by city")
     st.dataframe(
         city_df.sort_values("net_gmv", ascending=False),
-        use_container_width=True,
+        width="stretch",
         hide_index=True,
     )
     st.subheader("KPIs by hour band")
-    st.dataframe(hour_df, use_container_width=True, hide_index=True)
+    st.dataframe(hour_df, width="stretch", hide_index=True)
 
 with tab_margin:
     margin = data["hourly_margin"].copy()
@@ -136,9 +136,9 @@ with tab_margin:
         margin.set_index("hour_ist")[
             ["net_revenue", "rider_cost", "packaging_cost", "fixed_night_store_cost", "contribution_margin"]
         ],
-        use_container_width=True,
+        width="stretch",
     )
-    st.dataframe(margin, use_container_width=True, hide_index=True)
+    st.dataframe(margin, width="stretch", hide_index=True)
 
 with tab_experiment:
     novelty = data["m4_novelty"].copy()
@@ -151,11 +151,11 @@ with tab_experiment:
         columns="experiment_group",
         values="night_orders_per_assigned_user",
     )
-    st.line_chart(chart_df, use_container_width=True)
-    st.dataframe(novelty, use_container_width=True, hide_index=True)
+    st.line_chart(chart_df, width="stretch")
+    st.dataframe(novelty, width="stretch", hide_index=True)
 
     st.subheader("Experiment CIs and p-values")
-    st.dataframe(data["m4_summary"], use_container_width=True, hide_index=True)
+    st.dataframe(data["m4_summary"], width="stretch", hide_index=True)
 
 with tab_forecast:
     forecast = data["forecast"].copy()
@@ -164,22 +164,22 @@ with tab_forecast:
     st.subheader("4-week night demand forecast")
     if not daily.empty:
         chart = daily.set_index("forecast_date")[["predicted_night_orders", "pi95_low", "pi95_high"]]
-        st.line_chart(chart, use_container_width=True)
-    st.dataframe(daily, use_container_width=True, hide_index=True)
+        st.line_chart(chart, width="stretch")
+    st.dataframe(daily, width="stretch", hide_index=True)
     st.subheader("Weekly forecast")
-    st.dataframe(weekly, use_container_width=True, hide_index=True)
+    st.dataframe(weekly, width="stretch", hide_index=True)
 
     st.subheader("Daytime halo")
-    st.dataframe(data["halo"], use_container_width=True, hide_index=True)
+    st.dataframe(data["halo"], width="stretch", hide_index=True)
 
 with tab_drilldown:
     stores = data["store_city"].copy()
     if city != "All":
         stores = stores.loc[stores["city"] == city]
     st.subheader("Store/city drill-down")
-    st.dataframe(stores, use_container_width=True, hide_index=True)
+    st.dataframe(stores, width="stretch", hide_index=True)
     st.subheader("M1 before/after")
-    st.dataframe(data["m1_counts"], use_container_width=True, hide_index=True)
+    st.dataframe(data["m1_counts"], width="stretch", hide_index=True)
 
 with tab_chat:
     st.subheader("Ask the data")
@@ -198,10 +198,12 @@ with tab_chat:
                 data["m1_counts"]["step"].astype(str).str.contains("deduplicate_equivalent", case=False, na=False)
             ]
             if not row.empty:
-                return f"Q10: {int(row.iloc[0]['rows_removed'])} duplicate delivered order rows were removed."
+                return (
+                    "Q10: "
+                    f"{int(kpis['q10_duplicate_order_rows_removed'])} duplicate delivered order rows were removed."
+                )
         if "q11" in q or "utc" in q:
-            audit = json.loads((ROOT / "outputs" / "m1_audit_report.json").read_text(encoding="utf-8"))
-            return f"Q11: {audit['verification']['q11_raw_utc_rows']} raw UTC-stamped rows."
+            return f"Q11: {kpis['q11_raw_utc_rows']} raw UTC-stamped rows."
         if "q12" in q or "lift" in q:
             exp = data["kpi_experiment_group"]
             free = exp.loc[exp["experiment_group"] == "free_delivery"].iloc[0]

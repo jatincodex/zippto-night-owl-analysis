@@ -1,0 +1,10 @@
+step,rows_before,rows_after,rows_removed,note
+load_raw_orders,0,340249,0,Read orders.csv without modifying it.
+normalize_timestamps_and_derive_ist_fields,340249,340249,0,UTC-aware values convert to IST; naive app values are assumed IST and naive legacy_pos values UTC.
+standardize_city_spellings,340249,340249,0,Preserve the source spelling in city_raw and write canonical city values.
+audit_duplicates_and_refund_order_id_overlap,340249,340249,0,"Audit exact full-row duplicates, duplicate order_ids, and REFUNDED/DELIVERED ID overlap before deduplication."
+exclude_test_orders,340249,339332,917,Exclude rows whose is_test value is True; raw rows remain unchanged.
+select_delivered_order_base,339332,320442,18890,Keep DELIVERED rows for the order base; retain 10128 REFUNDED rows separately and exclude 8762 CANCELLED rows.
+extract_refund_rows,339332,10128,0,Separate REFUNDED rows by their original order_id; this branch preserves rows and does not remove them from the delivered-base count.
+deduplicate_equivalent_delivered_order_ids,320442,316981,3461,"Deduplicate non-test DELIVERED rows by order_id only when canonical city, normalized timestamp, and all other transaction fields agree; preserve conflicting IDs."
+validate_delivered_foreign_keys,316981,316981,0,"Check customer_id, store_id, and rider_id against their dimension inputs without dropping rows."

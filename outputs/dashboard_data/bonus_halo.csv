@@ -1,0 +1,5 @@
+period,experiment_group,assigned_users,daytime_orders,daytime_orders_per_assigned_user
+pre,control,20902,71362,3.4141230504257964
+pre,free_delivery,21098,71893,3.40757417764717
+post,control,20902,71512,3.421299397186872
+post,free_delivery,21098,72871,3.453929282396436

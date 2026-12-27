@@ -1,0 +1,8 @@
+metric,control,free_delivery,absolute_lift,relative_lift_pct,ci95_low,ci95_high,p_value,method,n_control,n_free_delivery
+SRM assignment split,20902.0,21098.0,,,,,0.33887924,chi-square goodness-of-fit,20902,21098
+Night conversion (>=1 night order),0.21175,0.215281,0.003531,1.667531,-0.004307,0.011369,0.37727946,two-sided pooled z-test,20902,21098
+Night frequency per assigned user,0.650129,0.746706,0.096577,14.854998,0.06696,0.126193,0.0,Welch t-test,20902,21098
+Night AOV per delivered night order,474.542722,475.535941,0.993219,0.2093,-4.189164,6.175601,0.70718091,Welch t-test,20902,21098
+Variable CM per assigned user,40.29844,27.821053,-12.477387,-30.962456,-14.155448,-10.799325,0.0,Welch t-test,20902,21098
+Balance: city,,,,,,,0.49248948,chi-square contingency,20902,21098
+Balance: signup_month,,,,,,,0.0891679,chi-square contingency,20902,21098

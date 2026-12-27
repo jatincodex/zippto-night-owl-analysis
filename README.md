@@ -10,9 +10,11 @@ India AI Open, Round 2, Data Analyst (Build).
 
 v1.1 adds `questions.md` and this README. The data files are unchanged from v1.
 
-> **Public repository note:** Raw source CSV/JSON files, cleaned data, generated
-> outputs, and report files are intentionally excluded from Git. Supply the
-> original dataset locally before running the pipelines.
+> **Public repository note:** Raw source CSV/JSON files, cleaned data,
+> row-level outputs, and report files are intentionally excluded from Git.
+> Only the compact aggregate dashboard bundle under `outputs/dashboard_data/`
+> is published for the public app. Supply original data locally to rerun the
+> analysis pipelines.
 
 ## M1: Data Quality & Audit
 
@@ -118,4 +120,4 @@ python report\export_report.py
 - `report/zippto_night_owl_report.pdf` — PDF export of the consolidated report.
 
 Set `SUBMISSION_CUTOFF=YYYY-MM-DD` in Streamlit secrets or environment variables
-to control the post-cutoff disclaimer. The default cutoff is 2026-12-31.
+to control the post-cutoff disclaimer. The default cutoff is 2026-12-26.

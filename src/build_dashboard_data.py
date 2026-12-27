@@ -41,6 +41,9 @@ def main() -> int:
     m4_novelty = pd.read_csv(ROOT / "outputs" / "m4_weekly_novelty.csv")
     halo = pd.read_csv(ROOT / "outputs" / "bonus_halo.csv")
     forecast = pd.read_csv(ROOT / "outputs" / "bonus_forecast_4w.csv")
+    audit = json.loads(
+        (ROOT / "outputs" / "m1_audit_report.json").read_text(encoding="utf-8")
+    )
 
     created = pd.to_datetime(orders["created_at_ist"], utc=True).dt.tz_convert("Asia/Kolkata")
     orders["created"] = created
@@ -143,6 +146,10 @@ def main() -> int:
             stores["night_enabled"].astype(str).str.casefold().eq("true").sum()
         ),
         "assigned_users": int(len(assignments)),
+        "q10_duplicate_order_rows_removed": int(
+            audit["verification"]["q10_duplicate_order_rows_removed"]
+        ),
+        "q11_raw_utc_rows": int(audit["verification"]["q11_raw_utc_rows"]),
     }
     (OUT / "kpis.json").write_text(
         json.dumps(kpi_json, indent=2),

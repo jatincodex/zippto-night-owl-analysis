@@ -1,0 +1,25 @@
+{
+  "night_definition": "00:00-03:59 Asia/Kolkata",
+  "launch_definition": "2026-09-28 00:00:00 Asia/Kolkata",
+  "slices": [
+    "bonus_forecast.csv",
+    "bonus_halo.csv",
+    "hourly_margin.csv",
+    "kpi_city.csv",
+    "kpi_experiment_group.csv",
+    "kpi_hour_band.csv",
+    "kpi_week.csv",
+    "kpis.json",
+    "m1_before_after.csv",
+    "m4_novelty.csv",
+    "m4_summary.csv",
+    "manifest.json",
+    "store_city.csv"
+  ],
+  "source_row_counts": {
+    "cleaned_delivered": 316981,
+    "refunds": 10128,
+    "assigned_users": 42000,
+    "stores": 28
+  }
+}
